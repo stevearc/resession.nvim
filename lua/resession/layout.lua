@@ -153,9 +153,17 @@ local function set_winlayout_data(layout, scale_factor, visit_data)
     end
     util.restore_win_options(win.winid, win.options)
     local width_scale = vim.wo.winfixwidth and 1 or scale_factor[1]
-    vim.api.nvim_win_set_width(win.winid, scale(win.width, width_scale))
+    local width = scale(win.width, width_scale)
     local height_scale = vim.wo.winfixheight and 1 or scale_factor[2]
-    vim.api.nvim_win_set_height(win.winid, scale(win.height, height_scale))
+    local height = scale(win.height, height_scale)
+    if vim.fn.has("nvim-0.13") == 1 then
+      vim.api.nvim_win_resize(win.winid, width, height, {})
+    else
+      ---@diagnostic disable-next-line: deprecated
+      vim.api.nvim_win_set_width(win.winid, width)
+      ---@diagnostic disable-next-line: deprecated
+      vim.api.nvim_win_set_height(win.winid, height)
+    end
     pcall(vim.api.nvim_win_set_cursor, win.winid, win.cursor)
     if win.current then
       visit_data.winid = win.winid
