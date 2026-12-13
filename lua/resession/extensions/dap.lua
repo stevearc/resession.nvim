@@ -32,7 +32,11 @@ M.on_post_load = function(data)
       vim.api.nvim_win_set_buf(0, bufnr)
       local set_cursor = pcall(vim.api.nvim_win_set_cursor, 0, { bp.line, 0 })
       if set_cursor then
-        dap.set_breakpoint(bp.condition, bp.hit_condition, bp.log_message)
+        dap.set_breakpoint(
+          bp.condition,
+          bp.hitCondition or bp.hit_condition,
+          bp.logMessage or bp.log_message
+        )
       end
     end
   end
