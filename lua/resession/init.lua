@@ -544,8 +544,8 @@ M.load = function(name, opts)
     util.restore_buf_options(bufnr, buf.options)
   end
 
-  -- Ensure the cwd is set correctly for each loaded buffer
-  if not data.tab_scoped then
+  -- Restore saved working directories that still exist
+  if not data.tab_scoped and data.global.cwd and vim.fn.isdirectory(data.global.cwd) == 1 then
     vim.api.nvim_set_current_dir(data.global.cwd)
   end
 
@@ -557,7 +557,7 @@ M.load = function(name, opts)
       vim.bo.buflisted = false
       vim.bo.bufhidden = "wipe"
     end
-    if tab.cwd then
+    if tab.cwd and vim.fn.isdirectory(tab.cwd) == 1 then
       vim.cmd.tcd({ args = { tab.cwd } })
     end
     local win = layout.set_winlayout(tab.wins, scale)
