@@ -212,6 +212,12 @@ local function save(name, opts, target_tabpage)
   local layout = require("resession.layout")
   local util = require("resession.util")
   local filename = util.get_session_file(name, opts.dir)
+
+  if vim.fn.mode():match("[vV\22]") ~= nil then
+    -- Prefer not saving rather than disrupting visual mode workflow
+    return
+  end
+
   dispatch("pre_save", name, opts, target_tabpage)
   local eventignore = vim.o.eventignore
   vim.o.eventignore = "all"
@@ -227,7 +233,6 @@ local function save(name, opts, target_tabpage)
       options = target_tabpage and {} or util.save_global_options(),
     },
   }
-  local current_win = vim.api.nvim_get_current_win()
   local tabpage_bufs = {}
   if target_tabpage then
     for _, winid in ipairs(vim.api.nvim_tabpage_list_wins(target_tabpage)) do
